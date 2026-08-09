@@ -15,7 +15,7 @@ namespace tarkin.huir
 
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(HideoutScreenOverlay), nameof(HideoutScreenOverlay.method_10));
+            return AccessTools.Method(typeof(HideoutScreenOverlay), nameof(HideoutScreenOverlay.SetSelectedArea));
         }
 
         [PatchPostfix]

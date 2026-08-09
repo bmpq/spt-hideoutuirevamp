@@ -1,5 +1,6 @@
 ﻿using EFT.Hideout;
 using EFT.UI;
+using EFT.Utilities;
 using HarmonyLib;
 using SPT.Reflection.Patching;
 using System.Reflection;
@@ -72,9 +73,9 @@ namespace tarkin.huir
 
             var localizedText = tabObj.GetComponent<LocalizedText>();
             localizedText.LocalizationKey = string.Empty;
-            localizedText.method_2(isOperatableTab ? "OPERATIONS" : "PASSIVE"); // override all labels with SetLabelText()
+            localizedText.SetLabelText(isOperatableTab ? "OPERATIONS" : "PASSIVE");
 
-            Sprite tabIcon = CacheResourcesPopAbstractClass.Pop<Sprite>(isOperatableTab ? "characteristics/icons/Repair" : "characteristics/icons/ricochet");
+            Sprite tabIcon = ResourcesCache.Pop<Sprite>(isOperatableTab ? "characteristics/icons/Repair" : "characteristics/icons/ricochet");
 
             tabObj.transform.Find("Normal/Icon").GetComponent<Image>().sprite = tabIcon;
             Image iconImageSelected = tabObj.transform.Find("Selected/Icon").GetComponent<Image>();

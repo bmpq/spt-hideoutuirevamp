@@ -11,7 +11,7 @@ namespace tarkin.huir
     {
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(AreasPanel), nameof(AreasPanel.method_4));
+            return AccessTools.Method(typeof(AreasPanel), nameof(AreasPanel.DoScroll));
         }
 
         [PatchPrefix]
