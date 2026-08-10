@@ -7,7 +7,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace tarkin.huir
+namespace tarkin.hideoutuirevamp
 {
     internal class Patch_HideoutScreenRear_ShowAsync : ModulePatch
     {
@@ -26,7 +26,7 @@ namespace tarkin.huir
             try
             {
                 // world icons container
-                (____areaIconsContainer as RectTransform).offsetMin = new Vector2(360f, 0);
+               // (____areaIconsContainer as RectTransform).offsetMin = new Vector2(360f, 0);
 
                 ____hideoutText.transform.parent.gameObject.SetActive(false);
 

@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.UI.Extensions;
 
-namespace tarkin.huir
+namespace tarkin.hideoutuirevamp
 {
     internal class Patch_ChangeLightPanel_Show : ModulePatch
     {

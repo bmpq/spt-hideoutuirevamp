@@ -4,8 +4,15 @@ using SPT.Reflection.Patching;
 using System.Reflection;
 using UnityEngine;
 
-namespace tarkin.huir
+namespace tarkin.hideoutuirevamp.AreasPanelTabs
 {
+    /// <summary>
+    /// Make icons that float in the world clamp against the left side instead of bottom
+    /// </summary>
+    /// 
+
+    /*
+
     internal class Patch_AreaWorldPanel_Awake : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
@@ -16,6 +23,7 @@ namespace tarkin.huir
         [PatchPostfix]
         private static void PatchPostfix(AreaWorldPanel __instance, ref Vector2 ____restrictedBorder)
         {
+            return;
             float targetX = 360f;
 
             // BSG's reference resolution
@@ -35,6 +43,7 @@ namespace tarkin.huir
 
             float normalizedX = borderPixelEdge / (float)Screen.width;
             ____restrictedBorder = new Vector2(normalizedX, 1f);
+
         }
-    }
+    }*/
 }

@@ -10,17 +10,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using tarkin.hideoutuirevamp.AreasPanelTabs;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace tarkin.huir
+namespace tarkin.hideoutuirevamp
 {
-    public enum Category
-    {
-        Operatable,
-        Passive
-    }
-
     [BepInPlugin("com.tarkin.huir", MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
     internal class Plugin : BaseUnityPlugin
     {

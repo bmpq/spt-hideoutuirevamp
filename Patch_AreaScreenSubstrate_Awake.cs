@@ -6,7 +6,7 @@ using System.Reflection;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace tarkin.huir
+namespace tarkin.hideoutuirevamp
 {
     internal class Patch_AreaScreenSubstrate_Awake : ModulePatch
     {

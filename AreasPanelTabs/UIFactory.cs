@@ -1,14 +1,11 @@
-﻿using EFT.UI;
-using EFT.Utilities;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
+using EFT.UI;
+using EFT.Utilities;
 
-namespace tarkin.huir
+namespace tarkin.hideoutuirevamp.AreasPanelTabs
 {
     internal static class UIFactory
     {
