@@ -57,6 +57,11 @@ namespace tarkin.hideoutuirevamp.AreasPanelTabs
                 result.Add(category, newTab);
             }
 
+            // when bringing a tab to front visually by reordering hierarchy, layoutgroup will also reorder positions, don't want that,
+            // so I delete it immediately after its done initial positioning
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rt);
+            UnityEngine.Component.DestroyImmediate(layout);
+
             return result;
         }
 

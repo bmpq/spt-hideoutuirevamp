@@ -51,7 +51,11 @@ namespace tarkin.hideoutuirevamp.AreasPanelTabs
             _currentCategory = newCategory;
 
             foreach (var (category, tab) in _tabs)
-                tab.UpdateVisual(selected: _currentCategory == category);
+            {
+                bool selected = _currentCategory == category;
+                tab.UpdateVisual(selected);
+                if (selected) tab.transform.SetAsLastSibling();
+            }
 
             RefreshVisibilityOfModules();
         }
