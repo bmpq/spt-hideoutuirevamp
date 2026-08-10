@@ -10,7 +10,7 @@ using EFT.Hideout;
 using EFT.UI;
 using EFT.Utilities;
 
-namespace tarkin.hideoutuirevamp.AreasPanelTabs
+namespace tarkin.hideoutuirevamp
 {
     internal class AreasPanelTabsController : MonoBehaviour
     {
@@ -43,7 +43,7 @@ namespace tarkin.hideoutuirevamp.AreasPanelTabs
             if (area?.Template == null)
                 return;
 
-            OnTabSelect(Definition.GetHideoutModuleCategory(area.Template.Type));
+            OnTabSelect(AreaCategoryMap.GetHideoutModuleCategory(area.Template.Type));
         }
 
         private void OnTabSelect(Category newCategory)
@@ -87,7 +87,7 @@ namespace tarkin.hideoutuirevamp.AreasPanelTabs
             if (!data.DisplayInterface)
                 return false;
 
-            return Definition.GetHideoutModuleCategory(data.Template.Type) == _currentCategory;
+            return AreaCategoryMap.GetHideoutModuleCategory(data.Template.Type) == _currentCategory;
         }
 
         private class Patch_AreasPanel_Show : ModulePatch

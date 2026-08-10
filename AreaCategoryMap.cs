@@ -1,6 +1,6 @@
 ﻿using EFT;
 
-namespace tarkin.hideoutuirevamp.AreasPanelTabs
+namespace tarkin.hideoutuirevamp
 {
     public enum Category
     {
@@ -8,7 +8,7 @@ namespace tarkin.hideoutuirevamp.AreasPanelTabs
         Passive
     }
 
-    public static class Definition
+    public static class AreaCategoryMap
     {
         public static Category GetHideoutModuleCategory(EAreaType areaType)
         {

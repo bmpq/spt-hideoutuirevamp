@@ -4,9 +4,27 @@ using System.Reflection;
 using UnityEngine;
 using UnityEngine.UI;
 using EFT.Hideout;
+using TMPro;
 
-namespace tarkin.hideoutuirevamp.AreasPanelTabs
+namespace tarkin.hideoutuirevamp
 {
+    internal class Patch_HideoutScreenRear_ShowAsync : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod() =>
+            AccessTools.Method(typeof(HideoutScreenRear), nameof(HideoutScreenRear.ShowAsync));
+
+        [PatchPostfix]
+        private static void PatchPostfix(HideoutScreenRear __instance)
+        {
+            // hide hideout logo
+
+            if (__instance._hideoutText == null) return;
+            if (__instance._hideoutText.transform.parent == null) return;
+
+            __instance._hideoutText.transform.parent.gameObject.SetActive(false);
+        }
+    }
+
     internal class Patch_AreaIcon_Show : ModulePatch
     {
         protected override MethodBase GetTargetMethod() =>

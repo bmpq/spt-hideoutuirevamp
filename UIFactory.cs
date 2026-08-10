@@ -5,7 +5,7 @@ using UnityEngine.UI;
 using EFT.UI;
 using EFT.Utilities;
 
-namespace tarkin.hideoutuirevamp.AreasPanelTabs
+namespace tarkin.hideoutuirevamp
 {
     internal static class UIFactory
     {
