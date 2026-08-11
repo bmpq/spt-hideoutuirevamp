@@ -41,6 +41,14 @@ namespace tarkin.hideoutuirevamp
                 controller.Construct(carousel, tabPrefab);
 
                 __instance.transform.parent.Find("HideoutIcon").gameObject.SetActive(false);
+
+                if (Plugin.AnchorToEdge.Value)
+                {
+                    RectTransform rear = __instance.transform.parent.RectTransform();
+                    rear.anchorMin = new Vector2(0, 0);
+                    rear.anchorMax = new Vector2(1, 1);
+                    rear.sizeDelta = Vector2.zero;
+                }
             }
             catch (Exception e) { Plugin.Logger.LogError(e); }
         }
