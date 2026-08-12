@@ -8,7 +8,7 @@ using TMPro;
 
 namespace tarkin.hideoutuirevamp
 {
-    internal class Patch_AreaPanel_Init : ModulePatch
+    internal class Patch_AreaPanel_Show : ModulePatch
     {
         protected override MethodBase GetTargetMethod() => 
             AccessTools.Method(typeof(AreaPanel), nameof(AreaPanel.Show));
