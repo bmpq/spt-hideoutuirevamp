@@ -1,22 +1,30 @@
-﻿using HarmonyLib;
-using SPT.Reflection.Patching;
+﻿using EFT.Hideout;
+using EFT.UI;
+using HarmonyLib;
+using SPTushonka.Reflection.Patching;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.UI;
-using EFT;
-using EFT.Hideout;
-using EFT.UI;
-using EFT.Utilities;
 
 namespace tarkin.hideoutuirevamp
 {
     internal class AreasPanelTabsController : MonoBehaviour
     {
+        public AreasPanelTabsController(IntPtr pointer) : base(pointer)
+        {
+        }
+
         private AreasPanel _areasPanel;
         private Dictionary<Category, Tab> _tabs;
         private Category _currentCategory = Category.Operatable;
+
+        public static void EnablePatches()
+        {
+            new Patch_AreasPanel_Show().Enable();
+            new Patch_HideoutScreenOverlay_SetSelectedArea().Enable();
+        }
 
         public void Construct(AreasPanel areasPanel, Tab tabPrefab)
         {
@@ -53,7 +61,7 @@ namespace tarkin.hideoutuirevamp
             foreach (var (category, tab) in _tabs)
             {
                 bool selected = _currentCategory == category;
-                tab.UpdateVisual(selected);
+                tab.UpdateVisual(selected, false);
                 if (selected) tab.transform.SetAsLastSibling();
             }
 

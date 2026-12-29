@@ -1,34 +1,27 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.1</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>tarkin.$(MSBuildProjectName.Replace(" ", "_"))</AssemblyName>
     <LangVersion>latest</LangVersion>
-    <Version>1.1.1</Version>
+    <Version>2.0.0</Version>
     <RootNamespace>tarkin.$(MSBuildProjectName.Replace(" ", "_"))</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <SPTPath Condition="'$(SPTPath)' == ''">D:\SPT_5.0</SPTPath>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="BepInEx.PluginInfoProps" Version="2.1.0" />
-    <PackageReference Include="Microsoft.Unity.Analyzers" Version="1.23.0" PrivateAssets="all" />
-    <PackageReference Include="UnityEngine.Modules" Version="2022.3.43" IncludeAssets="compile" />
-  </ItemGroup>
-  
-  <ItemGroup>
-    <Reference Include="$(SPTPath)\BepInEx\core\BepInEx.dll" />
-    <Reference Include="$(SPTPath)\BepInEx\core\0Harmony.dll" />
-    <Reference Include="$(SPTPath)\BepInEx\plugins\spt\spt-reflection.dll" />
-    
-    <Reference Include="$(SPTPath)\EscapeFromTarkov_Data\Managed\Assembly-CSharp.dll" />
-    <Reference Include="$(SPTPath)\EscapeFromTarkov_Data\Managed\Comfort.dll" />
-    <Reference Include="$(SPTPath)\EscapeFromTarkov_Data\Managed\Sirenix.Serialization.dll" />
-    <Reference Include="$(SPTPath)\EscapeFromTarkov_Data\Managed\Unity.TextMeshPro.dll" />
-    <Reference Include="$(SPTPath)\EscapeFromTarkov_Data\Managed\UnityEngine.UI.dll" />
-    
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.*" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="EscapeFromTushonka.GameLibs" Version="1.3.5.1-*" PrivateAssets="all" />
+    <PackageReference Include="SPTushonka.Modules" Version="5.0.0-pre.*" IncludeAssets="compile" PrivateAssets="all" />
   </ItemGroup>
 
-  <Target Name="CopyDllAfterBuild" AfterTargets="Build">
-    <Copy SourceFiles="$(OutputPath)$(AssemblyName).dll" DestinationFolder="$(SPTPath)\BepInEx\plugins" />
+  <Target Name="CopyDllAfterBuild" AfterTargets="Build" Condition="Exists('$(SPTPath)\BepInEx\plugins')">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(SPTPath)\BepInEx\plugins" />
   </Target>
 
   <Target Name="CreateReleaseZip" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
@@ -38,13 +31,12 @@
       <ZipDestination>$(TargetDir)$(AssemblyName)-v$(Version).zip</ZipDestination>
     </PropertyGroup>
 
-    <!-- Clean up any leftover staging directory or old zip -->
     <RemoveDir Directories="$(StagingDir)" />
     <Delete Files="$(ZipDestination)" />
 
     <MakeDir Directories="$(ZipPluginsDir)" />
     <Copy SourceFiles="$(OutputPath)$(AssemblyName).dll" DestinationFolder="$(ZipPluginsDir)" />
-    
+
     <ZipDirectory SourceDirectory="$(StagingDir)" DestinationFile="$(ZipDestination)" Overwrite="true" />
   </Target>
 </Project>
