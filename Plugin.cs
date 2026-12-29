@@ -1,25 +1,34 @@
 ﻿using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
-using SPT.Reflection.Patching;
+using BepInEx.Unity.IL2CPP;
+using SPTushonka.Reflection.Il2Cpp;
+using SPTushonka.Reflection.Patching;
 
 namespace tarkin.hideoutuirevamp
 {
-    [BepInPlugin("com.tarkin.huir", MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
-    internal class Plugin : BaseUnityPlugin
+    [BepInPlugin("com.tarkin.huir", "Hideout UI Revamp", "2.0.0")]
+    [BepInDependency("com.sptushonka.core")]
+    internal class Plugin : BasePlugin
     {
-        public static new ManualLogSource Logger;
+        public static ManualLogSource Logger;
 
         internal static ConfigEntry<bool> AnchorToEdge;
 
-        private void Start()
+        public override void Load()
         {
-            Logger = base.Logger;
+            Logger = Log;
 
             AnchorToEdge = Config.Bind("", "AnchorToEdge", false, "Optional for ultrawide monitors");
 
-            var patchManager = new PatchManager(this, autoPatch: true);
-            patchManager.EnablePatches();
+            Il2CppInjection.RegisterAll(typeof(Plugin).Assembly, Log);
+
+            new Patch_HideoutScreenOverlay_Awake().Enable();
+            new Patch_AreaPanel_Show().Enable();
+            new Patch_AreasPanel_DoScroll().Enable();
+            AreasPanelTabsController.EnablePatches();
+
+            ModulePatch.Summarise("Hideout UI Revamp");
         }
     }
 }

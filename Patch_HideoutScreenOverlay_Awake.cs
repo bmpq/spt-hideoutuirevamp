@@ -1,12 +1,14 @@
-﻿using HarmonyLib;
-using SPT.Reflection.Patching;
-using System;
-using System.Reflection;
-using UnityEngine;
-using UnityEngine.UI;
-using Comfort.Common;
+﻿using Comfort.Common;
 using EFT.Hideout;
 using EFT.UI;
+using HarmonyLib;
+using SPTushonka.Reflection.Patching;
+using System;
+using System.Linq;
+using System.Reflection;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.UI.Extensions;
 
 namespace tarkin.hideoutuirevamp
@@ -19,17 +21,16 @@ namespace tarkin.hideoutuirevamp
         }
 
         [PatchPostfix]
-        private static void PatchPostfix(HideoutScreenOverlay __instance,
-            AreaScreenSubstrate ____areaSubstrate) // this particular instance was spawned just this frame (in Awake), not at build time! (should not matter, it might tho)
+        private static void PatchPostfix(HideoutScreenOverlay __instance)
         {
             try
             {
-                Tab tabPrefab = Singleton<CommonUI>.Instance.InventoryScreen._tabDictionary[EInventoryTab.Overall];
+                Tab tabPrefab = FindInventoryTabPrefab();
 
                 ArrangeHideoutControlButtonsHorizontal(__instance);
                 MakeLightsControlDiagonal(__instance._changeLightPanel);
 
-                MakeModuleSubstrateTaller(____areaSubstrate);
+                MakeModuleSubstrateTaller(__instance._areaSubstrate);
 
                 AreasPanel carousel = __instance._areasPanel;
                 MakeVertical(carousel);
@@ -37,10 +38,21 @@ namespace tarkin.hideoutuirevamp
                 carousel._leftButton.gameObject.SetActive(false);
                 carousel._rightButton.gameObject.SetActive(false);
 
-                var controller = carousel.gameObject.AddComponent<AreasPanelTabsController>();
-                controller.Construct(carousel, tabPrefab);
+                if (tabPrefab != null)
+                {
+                    var controller = carousel.gameObject.AddComponent<AreasPanelTabsController>();
+                    controller.Construct(carousel, tabPrefab);
+                }
+                else
+                {
+                    Plugin.Logger.LogError("Could not find an inventory tab prefab for hideout category tabs");
+                }
 
-                __instance.transform.parent.Find("HideoutIcon").gameObject.SetActive(false);
+                var hideoutIcon = __instance.transform.parent?.Find("HideoutIcon");
+                if (hideoutIcon != null)
+                {
+                    hideoutIcon.gameObject.SetActive(false);
+                }
 
                 if (Plugin.AnchorToEdge.Value)
                 {
@@ -51,6 +63,26 @@ namespace tarkin.hideoutuirevamp
                 }
             }
             catch (Exception e) { Plugin.Logger.LogError(e); }
+        }
+
+        private static Tab FindInventoryTabPrefab()
+        {
+            var inventory = Singleton<CommonUI>.Instance?.InventoryScreen;
+            var tabs = inventory?._tabDictionary;
+            if (tabs != null && tabs.TryGetValue(EInventoryTab.Overall, out var overallTab) && overallTab != null)
+            {
+                return overallTab;
+            }
+
+            foreach (var tab in Resources.FindObjectsOfTypeAll<Tab>())
+            {
+                if (tab != null && tab.gameObject != null && tab.gameObject.name.Contains("Overall"))
+                {
+                    return tab;
+                }
+            }
+
+            return Resources.FindObjectsOfTypeAll<Tab>().FirstOrDefault();
         }
 
         private static void MakeVertical(AreasPanel areasPanel)
@@ -131,6 +163,9 @@ namespace tarkin.hideoutuirevamp
         /// Modify the main module window, because when the module list is on the left, bottom of the screen looks empty
         private static void MakeModuleSubstrateTaller(AreaScreenSubstrate substrate)
         {
+            if (substrate == null)
+                return;
+
             // move lower, make taller
             substrate.RectTransform.anchoredPosition = new Vector2(substrate.RectTransform.anchoredPosition.x, 60f);
             substrate._maxHeight = 890f;
@@ -142,9 +177,9 @@ namespace tarkin.hideoutuirevamp
                 substrate._areaPanel.RectTransform.anchorMin = new Vector2(0, 0.5f);
                 substrate._areaPanel.RectTransform.anchorMax = new Vector2(0, 0.5f);
                 substrate._areaPanel.RectTransform.anchoredPosition = new Vector2(15f, 0);
-                
+
                 substrate._areaPanel.AreaName.fontSize = 18f;
-                substrate._areaPanel.AreaName.fontStyle = TMPro.FontStyles.Bold;
+                substrate._areaPanel.AreaName.fontStyle = FontStyles.Bold;
             }
 
             // move substrate border below module icon

@@ -1,9 +1,9 @@
-﻿using System;
+﻿using EFT.UI;
+using EFT.Utilities;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using EFT.UI;
-using EFT.Utilities;
 
 namespace tarkin.hideoutuirevamp
 {
@@ -31,7 +31,8 @@ namespace tarkin.hideoutuirevamp
 
         public static Dictionary<Category, Tab> CreateTabs(Transform parent, Tab tabPrefab, Category[] categories, Action<Category> onSelected)
         {
-            GameObject container = new GameObject("ModTabContainer", typeof(RectTransform));
+            GameObject container = new GameObject("ModTabContainer");
+            container.AddComponent<RectTransform>();
             container.transform.SetParent(parent, false);
 
             container.AddComponent<LayoutElement>().ignoreLayout = true;

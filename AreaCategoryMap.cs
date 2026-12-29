@@ -22,6 +22,7 @@ namespace tarkin.hideoutuirevamp
                 case EAreaType.Heating:
                 case EAreaType.RestSpace:
                 case EAreaType.Illumination:
+                case EAreaType.ChristmasIllumination:
                 case EAreaType.Library:
                 case EAreaType.SolarPower:
 

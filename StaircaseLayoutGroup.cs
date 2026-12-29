@@ -1,18 +1,30 @@
-﻿namespace UnityEngine.UI.Extensions
+﻿using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace UnityEngine.UI.Extensions
 {
     [AddComponentMenu("Layout/Staircase Vertical Layout Group")]
     public class StaircaseVerticalLayoutGroup : HorizontalOrVerticalLayoutGroup
     {
-        [SerializeField] protected float m_StaircaseOffset = 20f;
+        public StaircaseVerticalLayoutGroup(IntPtr pointer) : base(pointer)
+        {
+        }
+
+        protected float m_StaircaseOffset = 20f;
 
         public float staircaseOffset
         {
             get { return m_StaircaseOffset; }
-            set { SetProperty(ref m_StaircaseOffset, value); }
-        }
+            set
+            {
+                if (Mathf.Approximately(m_StaircaseOffset, value))
+                    return;
 
-        protected StaircaseVerticalLayoutGroup()
-        { }
+                m_StaircaseOffset = value;
+                SetDirty();
+            }
+        }
 
         public override void CalculateLayoutInputHorizontal()
         {

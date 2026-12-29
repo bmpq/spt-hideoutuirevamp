@@ -1,18 +1,17 @@
-﻿using HarmonyLib;
-using SPT.Reflection.Patching;
+﻿using EFT.Hideout;
+using HarmonyLib;
+using SPTushonka.Reflection.Patching;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.UI;
-using EFT.Hideout;
-using TMPro;
 
 namespace tarkin.hideoutuirevamp
 {
     internal class Patch_AreaPanel_Show : ModulePatch
     {
-        protected override MethodBase GetTargetMethod() => 
+        protected override MethodBase GetTargetMethod() =>
             AccessTools.Method(typeof(AreaPanel), nameof(AreaPanel.Show));
-        
+
         [PatchPostfix]
         private static void PatchPostfix(AreaPanel __instance)
         {
@@ -21,7 +20,11 @@ namespace tarkin.hideoutuirevamp
                 group.childForceExpandWidth = false;
 
             // fix cursor overlap when stacked in a row
-            __instance.AreaIconCreated.BackgroundImage.raycastPadding = new Vector4(0, 20, 0, 20);
+            var background = __instance.AreaIconCreated?.BackgroundImage;
+            if (background != null)
+            {
+                background.raycastPadding = new Vector4(0, 20, 0, 20);
+            }
         }
     }
 
