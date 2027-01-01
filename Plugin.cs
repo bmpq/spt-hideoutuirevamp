@@ -1,25 +1,29 @@
 ﻿using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
-using SPT.Reflection.Patching;
+using BepInEx.Unity.IL2CPP;
+using HarmonyLib;
+using Il2CppInterop.Runtime.Injection;
 
 namespace tarkin.hideoutuirevamp
 {
     [BepInPlugin("com.tarkin.huir", MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
-    internal class Plugin : BaseUnityPlugin
+    internal class Plugin : BasePlugin
     {
-        public static new ManualLogSource Logger;
+        public static new ManualLogSource Log;
 
         internal static ConfigEntry<bool> AnchorToEdge;
 
-        private void Start()
+        public override void Load()
         {
-            Logger = base.Logger;
+            Log = base.Log;
 
             AnchorToEdge = Config.Bind("", "AnchorToEdge", false, "Optional for ultrawide monitors");
 
-            var patchManager = new PatchManager(this, autoPatch: true);
-            patchManager.EnablePatches();
+            ClassInjector.RegisterTypeInIl2Cpp<AreasPanelTabsController>();
+            ClassInjector.RegisterTypeInIl2Cpp<StaircaseLayoutHelper>();
+
+            Harmony.CreateAndPatchAll(typeof(Plugin).Assembly, "com.tarkin.huir");
         }
     }
 }
