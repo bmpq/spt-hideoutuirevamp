@@ -1,81 +1,52 @@
-﻿namespace UnityEngine.UI.Extensions
+﻿using System;
+using System.Reflection.Metadata;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace tarkin.hideoutuirevamp
 {
-    [AddComponentMenu("Layout/Staircase Vertical Layout Group")]
-    public class StaircaseVerticalLayoutGroup : HorizontalOrVerticalLayoutGroup
+    internal class StaircaseLayoutHelper : MonoBehaviour
     {
-        [SerializeField] protected float m_StaircaseOffset = 20f;
+        public float spacing = -45f;
+        public float staircaseOffset = 30f;
 
-        public float staircaseOffset
+        private void OnEnable() => UpdatePositions();
+        private void OnTransformChildrenChanged() => UpdatePositions();
+
+        public void UpdatePositions()
         {
-            get { return m_StaircaseOffset; }
-            set { SetProperty(ref m_StaircaseOffset, value); }
-        }
+            var rt = GetComponent<RectTransform>();
+            if (rt == null) return;
 
-        protected StaircaseVerticalLayoutGroup()
-        { }
+            int visibleIndex = 0;
+            float maxX = 0f;
+            float maxY = 0f;
 
-        public override void CalculateLayoutInputHorizontal()
-        {
-            base.CalculateLayoutInputHorizontal();
-
-            float combinedPadding = padding.horizontal;
-            float totalMin = combinedPadding;
-            float totalPreferred = combinedPadding;
-            float totalFlexible = 0;
-
-            for (int i = 0; i < rectChildren.Count; i++)
+            for (int i = rt.childCount - 1; i >= 0; i--)
             {
-                RectTransform child = rectChildren[i];
-                float min = LayoutUtility.GetMinSize(child, 0);
-                float preferred = LayoutUtility.GetPreferredSize(child, 0);
-                float flexible = LayoutUtility.GetFlexibleSize(child, 0);
+                var child = rt.GetChild(i).GetComponent<RectTransform>();
+                if (child == null || !child.gameObject.activeSelf) continue;
 
-                if (childForceExpandWidth)
-                    flexible = Mathf.Max(flexible, 1);
+                child.anchorMin = Vector2.zero;
+                child.anchorMax = Vector2.zero;
+                child.pivot = Vector2.zero;
 
-                float currentOffset = i * m_StaircaseOffset;
+                float x = visibleIndex * staircaseOffset;
+                float y = visibleIndex * (child.rect.height + spacing);
+                child.anchoredPosition = new Vector2(x, y);
 
-                totalMin = Mathf.Max(min + combinedPadding + Mathf.Abs(currentOffset), totalMin);
-                totalPreferred = Mathf.Max(preferred + combinedPadding + Mathf.Abs(currentOffset), totalPreferred);
-                totalFlexible = Mathf.Max(flexible, totalFlexible);
+                if (child.TryGetComponent<Image>(out var img))
+                    img.raycastPadding = new Vector4(-7f, -1f, -0.5f, -7f); // idk what am i even trying to accomplish here bro
+
+                maxX = Mathf.Max(maxX, x + child.rect.width);
+                maxY = Mathf.Max(maxY, y + child.rect.height);
+                visibleIndex++;
             }
 
-            SetLayoutInputForAxis(totalMin, totalPreferred, totalFlexible, 0);
-        }
-
-        public override void CalculateLayoutInputVertical()
-        {
-            CalcAlongAxis(1, true);
-        }
-
-        public override void SetLayoutHorizontal()
-        {
-            float size = rectTransform.rect.width;
-            float innerSize = size - padding.horizontal;
-
-            for (int i = 0; i < rectChildren.Count; i++)
+            if (visibleIndex > 0)
             {
-                RectTransform child = rectChildren[i];
-                float min = LayoutUtility.GetMinSize(child, 0);
-                float preferred = LayoutUtility.GetPreferredSize(child, 0);
-                float flexible = LayoutUtility.GetFlexibleSize(child, 0);
-
-                if (childForceExpandWidth)
-                    flexible = Mathf.Max(flexible, 1);
-
-                float requiredSpace = Mathf.Clamp(innerSize, min, flexible > 0 ? size : preferred);
-
-                float startOffset = GetStartOffset(0, requiredSpace);
-
-                float stepOffset = i * m_StaircaseOffset;
-
-                SetChildAlongAxis(child, 0, startOffset + stepOffset, requiredSpace);
+                rt.sizeDelta = new Vector2(maxX, maxY);
             }
-        }
-
-        public override void SetLayoutVertical()
-        {
-            SetChildrenAlongAxis(1, true);
         }
     }
 }

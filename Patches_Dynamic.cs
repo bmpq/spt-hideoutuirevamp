@@ -1,39 +1,29 @@
-﻿using HarmonyLib;
-using SPT.Reflection.Patching;
-using System.Reflection;
+﻿using EFT.Hideout;
+using HarmonyLib;
 using UnityEngine;
 using UnityEngine.UI;
-using EFT.Hideout;
-using TMPro;
 
 namespace tarkin.hideoutuirevamp
 {
-    internal class Patch_AreaPanel_Show : ModulePatch
+    [HarmonyPatch(typeof(AreaPanel), nameof(AreaPanel.Show))]
+    internal static class Patch_AreaPanel_Show
     {
-        protected override MethodBase GetTargetMethod() => 
-            AccessTools.Method(typeof(AreaPanel), nameof(AreaPanel.Show));
-        
-        [PatchPostfix]
+        [HarmonyPostfix]
         private static void PatchPostfix(AreaPanel __instance)
         {
-            // make rows have the same width
             if (__instance.gameObject.TryGetComponent<HorizontalLayoutGroup>(out var group))
                 group.childForceExpandWidth = false;
 
-            // fix cursor overlap when stacked in a row
             __instance.AreaIconCreated.BackgroundImage.raycastPadding = new Vector4(0, 20, 0, 20);
         }
     }
 
-    internal class Patch_AreasPanel_DoScroll : ModulePatch
+    [HarmonyPatch(typeof(AreasPanel), nameof(AreasPanel.DoScroll))]
+    internal static class Patch_AreasPanel_DoScroll
     {
-        protected override MethodBase GetTargetMethod() =>
-            AccessTools.Method(typeof(AreasPanel), nameof(AreasPanel.DoScroll));
-
-        [PatchPrefix]
+        [HarmonyPrefix]
         private static bool PatchPrefix(AreasPanel __instance)
         {
-            // prevent DOTween carousel scrolling animation logic when selecting a module
             return false;
         }
     }

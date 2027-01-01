@@ -1,26 +1,18 @@
-﻿using HarmonyLib;
-using SPT.Reflection.Patching;
-using System;
-using System.Reflection;
-using UnityEngine;
-using UnityEngine.UI;
-using Comfort.Common;
+﻿using Comfort.Common;
 using EFT.Hideout;
 using EFT.UI;
-using UnityEngine.UI.Extensions;
+using HarmonyLib;
+using System;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace tarkin.hideoutuirevamp
 {
-    internal class Patch_HideoutScreenOverlay_Awake : ModulePatch
+    [HarmonyPatch(typeof(HideoutScreenOverlay), nameof(HideoutScreenOverlay.Awake))]
+    internal static class Patch_HideoutScreenOverlay_Awake
     {
-        protected override MethodBase GetTargetMethod()
-        {
-            return AccessTools.Method(typeof(HideoutScreenOverlay), nameof(HideoutScreenOverlay.Awake));
-        }
-
-        [PatchPostfix]
-        private static void PatchPostfix(HideoutScreenOverlay __instance,
-            AreaScreenSubstrate ____areaSubstrate) // this particular instance was spawned just this frame (in Awake), not at build time! (should not matter, it might tho)
+        [HarmonyPostfix]
+        private static void PatchPostfix(HideoutScreenOverlay __instance)
         {
             try
             {
@@ -29,7 +21,9 @@ namespace tarkin.hideoutuirevamp
                 ArrangeHideoutControlButtonsHorizontal(__instance);
                 MakeLightsControlDiagonal(__instance._changeLightPanel);
 
-                MakeModuleSubstrateTaller(____areaSubstrate);
+                var areaSubstrate = __instance.GetComponentInChildren<AreaScreenSubstrate>(true);
+                if (areaSubstrate != null)
+                    MakeModuleSubstrateTaller(areaSubstrate);
 
                 AreasPanel carousel = __instance._areasPanel;
                 MakeVertical(carousel);
@@ -44,13 +38,13 @@ namespace tarkin.hideoutuirevamp
 
                 if (Plugin.AnchorToEdge.Value)
                 {
-                    RectTransform rear = __instance.transform.parent.RectTransform();
+                    RectTransform rear = __instance.transform.parent.GetComponent<RectTransform>();
                     rear.anchorMin = new Vector2(0, 0);
                     rear.anchorMax = new Vector2(1, 1);
                     rear.sizeDelta = Vector2.zero;
                 }
             }
-            catch (Exception e) { Plugin.Logger.LogError(e); }
+            catch (Exception e) { Plugin.Log.LogError(e); }
         }
 
         private static void MakeVertical(AreasPanel areasPanel)
@@ -74,7 +68,7 @@ namespace tarkin.hideoutuirevamp
             areasPanel._scrollView.viewport.offsetMax = new Vector2(0, 0);
 
             areasPanel._scrollView.content.pivot = new Vector2(0, 1);
-            Component.DestroyImmediate(areasPanel._scrollView.content.GetComponent<HorizontalLayoutGroup>());
+            UnityEngine.Object.DestroyImmediate(areasPanel._scrollView.content.GetComponent<HorizontalLayoutGroup>());
             var vertical = areasPanel._scrollView.content.gameObject.AddComponent<VerticalLayoutGroup>();
             vertical.spacing = 3;
             vertical.padding = new RectOffset(20, 10, 15, 10);
@@ -84,7 +78,7 @@ namespace tarkin.hideoutuirevamp
         {
             const float startX = 380f;
             const float startY = 40f;
-            const float spacing = 75f;
+            const float spacing = 68f;
 
             var buttons = new[]
             {
@@ -102,52 +96,43 @@ namespace tarkin.hideoutuirevamp
 
                 buttons[i].RectTransform.anchoredPosition = new Vector2(startX + (spacing * i), startY);
 
-                buttons[i].GetComponent<Image>().raycastPadding = new Vector4(20, 20, 20, 20);
+                buttons[i].GetComponent<Image>().raycastPadding = new Vector4(20f, 20f, 20f, 20f);
             }
         }
-
         private static void MakeLightsControlDiagonal(ChangeLightPanel changeLightPanel)
         {
             if (changeLightPanel.TryGetComponent<HorizontalLayoutGroup>(out var layout))
             {
-                Component.DestroyImmediate(layout);
+                UnityEngine.Object.DestroyImmediate(layout);
 
                 changeLightPanel.RectTransform.pivot = Vector2.zero;
                 changeLightPanel.RectTransform.anchorMin = Vector2.zero;
-                changeLightPanel.RectTransform.anchorMax = Vector2.zero;
-                changeLightPanel.RectTransform.anchoredPosition = new Vector2(35f, 60f);
+                changeLightPanel.transform.SetAsLastSibling();
+                changeLightPanel.RectTransform.anchoredPosition = new Vector2(35f, 54f);
 
-                var staircase = changeLightPanel.gameObject.AddComponent<StaircaseVerticalLayoutGroup>();
+                var staircase = changeLightPanel.gameObject.AddComponent<StaircaseLayoutHelper>();
                 staircase.spacing = -45f;
-                staircase.staircaseOffset = 30;
-                staircase.childControlWidth = true;
-                staircase.childControlHeight = true;
-                staircase.childForceExpandWidth = false;
-                staircase.childForceExpandHeight = false;
-                staircase.reverseArrangement = true;
+                staircase.staircaseOffset = 30f;
+                staircase.UpdatePositions();
             }
         }
 
-        /// Modify the main module window, because when the module list is on the left, bottom of the screen looks empty
         private static void MakeModuleSubstrateTaller(AreaScreenSubstrate substrate)
         {
-            // move lower, make taller
             substrate.RectTransform.anchoredPosition = new Vector2(substrate.RectTransform.anchoredPosition.x, 60f);
             substrate._maxHeight = 890f;
 
-            // header smaller
             if (substrate._areaPanel != null)
             {
                 substrate._areaPanel.transform.parent.GetComponent<LayoutElement>().preferredHeight = 37f;
                 substrate._areaPanel.RectTransform.anchorMin = new Vector2(0, 0.5f);
                 substrate._areaPanel.RectTransform.anchorMax = new Vector2(0, 0.5f);
                 substrate._areaPanel.RectTransform.anchoredPosition = new Vector2(15f, 0);
-                
+
                 substrate._areaPanel.AreaName.fontSize = 18f;
                 substrate._areaPanel.AreaName.fontStyle = TMPro.FontStyles.Bold;
             }
 
-            // move substrate border below module icon
             substrate.RectTransform.Find("Border").SetSiblingIndex(1);
         }
     }

@@ -1,14 +1,11 @@
-﻿using HarmonyLib;
-using SPT.Reflection.Patching;
-using System;
-using System.Collections.Generic;
-using System.Reflection;
-using UnityEngine;
-using UnityEngine.UI;
-using EFT;
+﻿using EFT;
 using EFT.Hideout;
 using EFT.UI;
-using EFT.Utilities;
+using HarmonyLib;
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace tarkin.hideoutuirevamp
 {
@@ -62,8 +59,9 @@ namespace tarkin.hideoutuirevamp
 
         private void RefreshVisibilityOfModules()
         {
-            foreach (Transform child in _areasPanel._areaPanelsContainer)
+            for (int i = 0; i < _areasPanel._areaPanelsContainer.childCount; i++)
             {
+                Transform child = _areasPanel._areaPanelsContainer.GetChild(i);
                 var view = child.GetComponent<AreaPanel>();
                 if (view != null && view.Data != null)
                 {
@@ -90,18 +88,20 @@ namespace tarkin.hideoutuirevamp
             return AreaCategoryMap.GetHideoutModuleCategory(data.Template.Type) == _currentCategory;
         }
 
-        private class Patch_AreasPanel_Show : ModulePatch
+        [HarmonyPatch(typeof(AreasPanel), nameof(AreasPanel.Show))]
+        private static class Patch_AreasPanel_Show
         {
             public static event Action OnPostfix;
-            protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(AreasPanel), nameof(AreasPanel.Show));
-            [PatchPostfix] static void PatchPostfix() => OnPostfix?.Invoke();
+            [HarmonyPostfix]
+            private static void PatchPostfix() => OnPostfix?.Invoke();
         }
 
-        private class Patch_HideoutScreenOverlay_SetSelectedArea : ModulePatch
+        [HarmonyPatch(typeof(HideoutScreenOverlay), nameof(HideoutScreenOverlay.SetSelectedArea))]
+        private static class Patch_HideoutScreenOverlay_SetSelectedArea
         {
             public static event Action<AreaData> OnPostfix;
-            protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(HideoutScreenOverlay), nameof(HideoutScreenOverlay.SetSelectedArea));
-            [PatchPostfix] static void PatchPostfix(AreaData area) => OnPostfix?.Invoke(area);
+            [HarmonyPostfix]
+            private static void PatchPostfix(AreaData area) => OnPostfix?.Invoke(area);
         }
     }
 }

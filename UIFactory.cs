@@ -1,9 +1,10 @@
-﻿using System;
+﻿using EFT.UI;
+using EFT.Utilities;
+using Il2CppInterop.Runtime;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using EFT.UI;
-using EFT.Utilities;
 
 namespace tarkin.hideoutuirevamp
 {
@@ -11,27 +12,19 @@ namespace tarkin.hideoutuirevamp
     {
         private static Sprite GetCategoryIcon(Category category)
         {
-            string GetTarkovResourcePath(Category category)
+            string tarkovResourcePath = category switch
             {
-                switch (category)
-                {
-                    case Category.Operatable:
-                        return "characteristics/icons/Repair";
-                    case Category.Passive:
-                        return "characteristics/icons/ricochet";
-                    default:
-                        return "characteristics/icon_info_containerparams";
-                }
-            }
-
-            string tarkovResourcePath = GetTarkovResourcePath(category);
+                Category.Operatable => "characteristics/icons/Repair",
+                Category.Passive => "characteristics/icons/ricochet",
+                _ => "characteristics/icon_info_containerparams"
+            };
 
             return ResourcesCache.Pop<Sprite>(tarkovResourcePath);
         }
 
         public static Dictionary<Category, Tab> CreateTabs(Transform parent, Tab tabPrefab, Category[] categories, Action<Category> onSelected)
         {
-            GameObject container = new GameObject("ModTabContainer", typeof(RectTransform));
+            GameObject container = new GameObject("ModTabContainer", Il2CppType.Of<RectTransform>());
             container.transform.SetParent(parent, false);
 
             container.AddComponent<LayoutElement>().ignoreLayout = true;
@@ -57,10 +50,8 @@ namespace tarkin.hideoutuirevamp
                 result.Add(category, newTab);
             }
 
-            // when bringing a tab to front visually by reordering hierarchy, layoutgroup will also reorder positions, don't want that,
-            // so I delete it immediately after its done initial positioning
             LayoutRebuilder.ForceRebuildLayoutImmediate(rt);
-            UnityEngine.Component.DestroyImmediate(layout);
+            UnityEngine.Object.DestroyImmediate(layout);
 
             return result;
         }
